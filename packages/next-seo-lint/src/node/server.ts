@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { connect, createServer } from "node:net";
+import { createServer } from "node:net";
 
 const READY_TIMEOUT = 60_000;
 // Next.js uses this name in middleware, where a rewrite to "localhost" from a server on 127.0.0.1
@@ -10,6 +10,8 @@ export interface RunningServer {
   origin: string;
   /** The last error lines that the server printed. */
   errors: () => string;
+  /** Asks the server for an answer; false when it has crashed. */
+  alive: () => Promise<boolean>;
   stop: () => Promise<void>;
 }
 
@@ -50,6 +52,15 @@ export async function startServer(dir: string, nextBin: string): Promise<Running
     });
   });
 
+  // The last output can arrive after the exit, and a worker that still runs can hold the pipes open.
+  const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
+  const settled = () => Promise.race([closed, sleep(1000)]);
+  const alive = async () => {
+    const answered = await Promise.race([answers(origin), exit.then(() => false)]);
+    if (!answered) await settled();
+    return answered;
+  };
+
   const killNow = () => {
     if (!exited) kill(child, "SIGKILL");
   };
@@ -69,13 +80,16 @@ export async function startServer(dir: string, nextBin: string): Promise<Running
 
   const deadline = Date.now() + READY_TIMEOUT;
   while (!exited && Date.now() < deadline) {
-    if (await responds(port)) return { origin, errors: () => lastLines(output), stop };
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (await Promise.race([answers(origin), exit.then(() => false)])) return { origin, errors: () => lastLines(output), alive, stop };
+    await sleep(100);
   }
+  if (exited) await settled();
   const reason = exited ? lastLines(output) : "it did not answer within 60 seconds";
   await stop();
   throw new ServerError(reason || "it ended without a message");
 }
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function kill(child: ChildProcess, signal: "SIGTERM" | "SIGKILL"): void {
   if (child.pid === undefined) return;
@@ -102,16 +116,15 @@ function freePort(): Promise<number> {
   });
 }
 
-function responds(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = connect(port, HOST);
-    const end = (result: boolean) => {
-      socket.destroy();
-      resolve(result);
-    };
-    socket.once("connect", () => end(true));
-    socket.once("error", () => end(false));
-  });
+/** An open port is not enough: Next.js opens it before the app's own startup code has run. */
+async function answers(origin: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${origin}/robots.txt`, { redirect: "manual", signal: AbortSignal.timeout(READY_TIMEOUT) });
+    await response.body?.cancel();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function lastLines(output: string): string {

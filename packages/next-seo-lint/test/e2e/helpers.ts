@@ -14,7 +14,7 @@ export const fixture = (name: string) => join(packageDir, "test/fixtures", name)
 // Every Node.js process that the tests start writes its id to this file.
 const pidFile = join(mkdtempSync(join(tmpdir(), "seo-lint-pids-")), "pids");
 const recorder = join(packageDir, "test/e2e/record-pid.cjs");
-const env = {
+export const env: NodeJS.ProcessEnv = {
   ...process.env,
   NEXT_TELEMETRY_DISABLED: "1",
   NO_COLOR: "1",

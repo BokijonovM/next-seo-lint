@@ -30,7 +30,7 @@ export default tseslint.config(
   {
     files: ["**/*.{js,jsx,mjs,cjs}"],
     languageOptions: {
-      globals: { process: "readonly", console: "readonly", URL: "readonly", require: "readonly" },
+      globals: { process: "readonly", console: "readonly", URL: "readonly", require: "readonly", setTimeout: "readonly" },
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },

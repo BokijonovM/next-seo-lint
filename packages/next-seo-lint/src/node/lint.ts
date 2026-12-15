@@ -4,7 +4,7 @@ import { crawl, type CrawlResult, type Skipped } from "./crawl.js";
 import { messageOf, UserError } from "./errors.js";
 import { findNextBin, type Project, readProject } from "./project.js";
 import { BINGBOT, buildReader, exportReader, httpReader, PLAIN_AGENT, type Reader } from "./readers.js";
-import { type RunningServer, ServerError, startServer } from "./server.js";
+import { ServerError, startServer } from "./server.js";
 
 export interface Report {
   version: string;
@@ -92,21 +92,25 @@ export async function lintBuild(dir: string, options: LintOptions): Promise<Repo
   const nextBin = findNextBin(dir);
   if (!nextBin) throw new UserError("The `next` package was not found. Install your dependencies first.");
 
-  let server: RunningServer;
   try {
-    options.progress("Starting your build with `next start`");
-    server = await startServer(dir, nextBin);
+    return await lintServer(project, dir, nextBin, options);
   } catch (error) {
     if (!(error instanceof ServerError)) throw error;
     return lintFiles(project, buildReader(project), options, [
       `\`next start\` did not work (${error.message}), so only pages that were rendered at build time were checked.`,
     ]);
   }
+}
 
+async function lintServer(project: Project, dir: string, nextBin: string, options: LintOptions): Promise<Report> {
+  options.progress("Starting your build with `next start`");
+  const server = await startServer(dir, nextBin);
   try {
     options.progress("Checking pages");
     const reader = httpReader(server.origin, BINGBOT);
     const result = await crawl({ ...projectOptions(project), reader, servedOrigin: server.origin, maxPages: options.maxPages });
+    // Pages after the crash would look broken, so a half-finished check is not reported.
+    if (!(await server.alive())) throw new ServerError(server.errors() || "it ended during the check");
     const failed = result.skipped.some(({ reason }) => /status 5\d\d/.test(reason));
     const errors = server.errors();
     if (failed && errors) result.notes.push(`Some pages failed, and the server printed: ${errors}`);

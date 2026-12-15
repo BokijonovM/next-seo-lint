@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { build, fixture, report, runningServers } from "./helpers.js";
+import { build, env, fixture, report, runningServers } from "./helpers.js";
 
 const byRule = (result: ReturnType<typeof report>) => new Map(result.findings.map((finding) => [finding.rule, finding]));
 
@@ -46,6 +46,21 @@ describe("a server that cannot start", () => {
     expect(result.routesNotChecked).toEqual(["/account"]);
     expect(result.findings.map(({ rule }) => rule)).toEqual(["missing-title"]);
     expect(runningServers()).toEqual([]);
+  });
+});
+
+describe("a server that ends during the check", () => {
+  it("falls back to the built pages instead of reporting half a site", () => {
+    env["FIXTURE_DATABASE_URL"] = "set";
+    try {
+      const result = report(fixture("needs-env"));
+      expect(result.mode).toBe("files");
+      expect(result.notes[0]).toContain("The database connection was lost");
+      expect(result.routesNotChecked).toEqual(["/account"]);
+      expect(runningServers()).toEqual([]);
+    } finally {
+      delete env["FIXTURE_DATABASE_URL"];
+    }
   });
 });
 
