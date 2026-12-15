@@ -1,0 +1,18 @@
+node_modules
+dist
+.next
+out
+*.tsbuildinfo
+*.tgz
+.DS_Store
+coverage
+.env*
+next-env.d.ts
+
+# Generated from examples/ when the site is built
+apps/site/generated
+packages/next-seo-lint/test/fixtures/*/build
+
+# Copied from the root by `npm pack`
+packages/next-seo-lint/README.md
+packages/next-seo-lint/LICENSE

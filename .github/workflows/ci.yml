@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:e2e
+      - name: Check the site with next-seo-lint
+        run: pnpm --filter site seo
+      # The published tool supports older versions than the tools that build it.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20.9.0
+      - name: Run on the oldest supported Node.js
+        working-directory: examples/fixed-shop
+        run: node ../../packages/next-seo-lint/dist/cli.mjs

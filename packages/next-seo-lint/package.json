@@ -1,0 +1,64 @@
+{
+  "name": "next-seo-lint",
+  "version": "0.1.0",
+  "description": "Catch SEO mistakes in your Next.js site before you deploy.",
+  "homepage": "https://next-seo-lint.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BokijonovM/next-seo-lint.git",
+    "directory": "packages/next-seo-lint"
+  },
+  "bugs": "https://github.com/BokijonovM/next-seo-lint/issues",
+  "license": "MIT",
+  "author": "Muhsinjon Bokijonov",
+  "type": "module",
+  "bin": {
+    "next-seo-lint": "dist/cli.mjs"
+  },
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.mts",
+      "default": "./dist/core.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "keywords": [
+    "nextjs",
+    "next",
+    "seo",
+    "lint",
+    "cli",
+    "structured-data",
+    "json-ld",
+    "sitemap",
+    "robots-txt",
+    "canonical",
+    "ci"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "tsdown && cp ../../README.md ../../LICENSE .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "htmlparser2": "^10.0.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsdown": "^0.23.10",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

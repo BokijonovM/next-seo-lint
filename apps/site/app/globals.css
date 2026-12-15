@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f1f5f7, #0f222d);
+  --surface: light-dark(#ffffff, #162e3b);
+  --ink: light-dark(#14242e, #e7eff3);
+  --muted: light-dark(#4c606c, #a3b7c2);
+  --line: light-dark(#c9d5dc, #2f4b5a);
+  --accent: light-dark(#0a57c2, #8dbcff);
+  --error: light-dark(#b3202a, #ff9a98);
+  --warning: light-dark(#855400, #f0bd5e);
+  --pass: light-dark(#14693f, #7fd6a4);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-pass: var(--pass);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  /* The editor's mark for a problem. Only ever used on a line that is wrong. */
+  .squiggle {
+    text-decoration: underline wavy var(--error) 1.5px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+  }
+  .code {
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--line) 45%, transparent);
+    padding: 0.1em 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    white-space: nowrap;
+  }
+}

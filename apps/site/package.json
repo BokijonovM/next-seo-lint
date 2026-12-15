@@ -1,0 +1,27 @@
+{
+  "name": "site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "generate": "pnpm --filter next-seo-lint build && pnpm --filter broken-shop --filter fixed-shop build && node scripts/generate-reports.mjs",
+    "dev": "next dev",
+    "build": "pnpm generate && next build",
+    "start": "next start",
+    "seo": "node ../../packages/next-seo-lint/dist/cli.mjs",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "next-seo-lint": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.3"
+  }
+}

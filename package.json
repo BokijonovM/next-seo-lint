@@ -1,0 +1,30 @@
+{
+  "name": "next-seo-lint-monorepo",
+  "private": true,
+  "license": "MIT",
+  "author": "Muhsinjon Bokijonov",
+  "type": "module",
+  "packageManager": "pnpm@9.15.3",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build:cli": "pnpm --filter next-seo-lint build",
+    "build:examples": "pnpm --filter broken-shop --filter fixed-shop build",
+    "build:site": "pnpm --filter site build",
+    "build": "pnpm build:cli && pnpm build:examples && pnpm build:site",
+    "test": "pnpm --filter next-seo-lint test",
+    "test:e2e": "pnpm --filter next-seo-lint test:e2e",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
