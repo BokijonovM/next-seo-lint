@@ -1,6 +1,6 @@
 {
   "name": "next-seo-lint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Catch SEO mistakes in your Next.js site before you deploy.",
   "homepage": "https://next-seo-lint.vercel.app",
   "repository": {
